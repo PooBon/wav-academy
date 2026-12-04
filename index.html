@@ -177,8 +177,8 @@ html:not(.cc) .cur{display:none}
 </section>
 
 <style>
-.res{grid-column:4/span 4}
-.form{grid-column:9/span 4}
+.res{grid-column:4/span 6;margin-top:calc(var(--t)*1.4)}
+.form{grid-column:4/span 6}
 .contact{margin-top:calc(var(--t)*1.2);list-style:none;padding:0}
 .contact li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:8px 0 6px}
 .contact li span:first-child{color:var(--dim)}
@@ -192,18 +192,11 @@ textarea{resize:vertical;min-height:70px}
 .sum{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:10px}
 .err{color:#f0abfc}
 .done pre{white-space:pre-wrap;border:1px solid var(--line);padding:14px;font:15px/1.5 "Familjen Grotesk",Arial,sans-serif;color:var(--glow);margin:14px 0}
-@media(max-width:800px){.res,.form{grid-column:1/-1}.form{margin-top:calc(var(--t)*1.6)}}
+@media(max-width:800px){.res,.form{grid-column:1/-1}}
 @media(max-width:420px){.two{grid-template-columns:1fr}}
 </style>
 <section class="sec grid" id="reserve">
   <h2 class="lab">Reserve</h2>
-  <div class="res">
-    <p>Ten seats. Fill in the form and it opens a text to us with your details. We text you back within a day with the details, in the order requests arrive.</p>
-    <ul class="contact">
-      <li><span>Text</span><a href="sms:+16472490808">(647) 249-0808</a></li>
-      <li><span>Call</span><a href="tel:+16472490808">(647) 249-0808</a></li>
-    </ul>
-  </div>
   <div class="form">
     <form id="f" novalidate>
       <div class="two"><label for="nm"><span class="sm">Name</span><input id="nm" required autocomplete="name"></label><label for="ph"><span class="sm">Phone</span><input id="ph" type="tel" autocomplete="tel"></label></div>
@@ -223,6 +216,7 @@ textarea{resize:vertical;min-height:70px}
       <div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap"><a class="pill" id="sms" href="sms:+16472490808">Open text</a><button class="ul" id="copy" type="button">Copy request</button><button class="ul" id="edit" type="button">Edit</button></div>
     </div>
   </div>
+  <p class="sm res">Ten seats, first come first served. Your request opens a text to us and we text you back within a day.<br>You can also call <a href="tel:+16472490808" style="color:var(--ink)">(647) 249-0808</a>, Monday to Friday, 10am to 8pm.</p>
 </section>
 
 <footer class="sec grid" style="padding-bottom:10px">
