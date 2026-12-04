@@ -34,19 +34,11 @@ img{max-width:100%;display:block}button{font:inherit;color:inherit;cursor:pointe
 .pill:hover{background:#fff;color:var(--bg)}
 .ul{border-bottom:1px solid #555;font-size:18px;letter-spacing:0;color:var(--dim);padding:4px 0}
 .ul:hover{color:var(--ink);border-color:var(--ink)}
-/* custom cursor: a little spinning record that follows the pointer */
-html.cc,html.cc *{cursor:none!important}
-.cur{position:fixed;left:0;top:0;z-index:50;pointer-events:none;mix-blend-mode:difference}
-#cdot{width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#fff}
-#cring{width:34px;height:34px;margin:-17px 0 0 -17px;transition:width .25s,height .25s,margin .25s,opacity .3s}
-#cring i{position:absolute;inset:0;border-radius:50%;border:1.5px dashed #fff;animation:rec 6s linear infinite}
-#cring b{position:absolute;inset:36%;border-radius:50%;background:#fff;opacity:0;transition:opacity .25s}
-#cring.hov{width:58px;height:58px;margin:-29px 0 0 -29px}
-#cring.hov i{animation-duration:1.4s;border-style:solid;border-color:#fff #fff #fff transparent}
-#cring.hov b{opacity:.9}
-#cring.down{width:24px;height:24px;margin:-12px 0 0 -12px}
-html:not(.cc) .cur{display:none}
-@keyframes rec{to{transform:rotate(360deg)}}
+/* custom cursor: retro pixel arrow, pointing hand on buttons, spark on click */
+html.cc,html.cc *{cursor:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAkCAYAAACTz/ouAAAAj0lEQVR42tXXQQ4AEQwF0P6J+1/5z4ZEREYHrZLYEX0tgogIczdpjxi3egETiZ+ApJDcLnGtgYnEX7Bbck6wS3JesCqJI5iVxBP8lcQVaCXxBSOJuSDNTgQwRMUQlEhzfrtDjp5klFy1EVY5Rp1TxThfQfrYHbjiXYTO/QHN/tbWwrUGkBv/BytRq2pnLngBo2peCDIMU64AAAAASUVORK5CYII=) 0 0,auto}
+html.cc :is(a,button,summary,select,label,.pill),html.cc :is(a,button,summary,select,label,.pill) *{cursor:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACIAAAAmCAYAAACh1knUAAAAoElEQVR42u2YOw7AIAxDMer9r5wuHSgClU9ADk22LiR6OJYpQntJ9o2gWDGQFFpJiLyBAFAlQ0PEB/FBfJDeuhTOUHHcc4gUHFdGXPwojYySAj2RpXkjJ5UQAl0e+cobxTvvbvScV+vDvzXJXS7ZIhOZVTS0MKod6hS/lYydrdlFgs5ZY0U3AKDmIb/LrFPaMPWc2KoVf2DZ/2O0ujcNkRthPixnemWrnQAAAABJRU5ErkJggg==) 11 1,pointer}
+html.cc :is(input,textarea){cursor:text}
+html.cc.down,html.cc.down *{cursor:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACIAAAAyCAYAAAA5kQlZAAAA0ElEQVR42u2YSw6AIAxEGeP9r4wbSAhKlBbIFDsrTeTj67QWQ0iKSeFFo5/LOgKJznwBAPlNyvteScfzEdGS0ZKkIeK6WaLOdWmMW575Oq97hNcjPWFXjLVTR/CVRP0hLZIAWxHxjfhGfCPqDk3yoR1Rcfch8lBxo6SKb+URKSnQE5nab9SkCkKg60fe+o3HmHcvlOZrrcOfNUUsp2SRiZ41jvCC1DvUXfxSMnayZhUJusp6NHwDAMNqyO96VpU3TB0nlnrFD1j2/xjNXpuGyAWD2Vxo1NO97wAAAABJRU5ErkJggg==) 11 13,pointer!important}
 .snd{pointer-events:auto;display:inline-flex;align-items:center;gap:8px}
 .snd .eq{display:inline-flex;gap:2px;align-items:flex-end;height:14px}
 .snd .eq span{width:3px;background:currentColor;height:30%;transition:height .3s}
@@ -54,7 +46,6 @@ html:not(.cc) .cur{display:none}
 .snd.on .eq span:nth-child(2){animation-delay:-.4s}.snd.on .eq span:nth-child(3){animation-delay:-.8s}
 @keyframes eq{from{height:20%}to{height:100%}}
 </style>
-<div class="cur" id="cdot" aria-hidden="true"></div><div class="cur" id="cring" aria-hidden="true"><i></i><b></b></div>
 
 <!-- ================= MAIN ================= -->
 <div id="main">
@@ -278,14 +269,9 @@ document.addEventListener('click',e=>{const el=e.target.closest('a,button,summar
 document.addEventListener('focusin',e=>{if(e.target.matches('input,select,textarea'))blip('hover')});
 
 /* ---------- custom cursor (mouse only) ---------- */
-if(matchMedia('(pointer:fine)').matches&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-  document.documentElement.classList.add('cc');
-  const dot=document.getElementById('cdot'),ring=document.getElementById('cring');let x=innerWidth/2,y=innerHeight/2,rx=x,ry=y;
-  addEventListener('pointermove',e=>{x=e.clientX;y=e.clientY;dot.style.transform=`translate(${x}px,${y}px)`;ring.classList.toggle('hov',!!e.target.closest(HIT))});
-  addEventListener('pointerdown',()=>ring.classList.add('down'));addEventListener('pointerup',()=>ring.classList.remove('down'));
-  document.addEventListener('pointerleave',()=>{ring.style.opacity=dot.style.opacity=0});document.addEventListener('pointerenter',()=>{ring.style.opacity=dot.style.opacity=1});
-  const follow=()=>{rx+=(x-rx)*.18;ry+=(y-ry)*.18;ring.style.transform=`translate(${rx}px,${ry}px)`;requestAnimationFrame(follow)};follow();
-}
+if(matchMedia('(pointer:fine)').matches){const de=document.documentElement;de.classList.add('cc');let tm;
+  addEventListener('pointerdown',()=>{clearTimeout(tm);de.classList.add('down')});
+  addEventListener('pointerup',()=>{tm=setTimeout(()=>de.classList.remove('down'),180)})}
 
 /* ---------- smooth section links ---------- */
 document.querySelectorAll('[data-s]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();document.querySelector(a.getAttribute('href')).scrollIntoView({behavior:'smooth'})}));
