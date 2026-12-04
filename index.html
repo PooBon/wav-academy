@@ -204,13 +204,11 @@ textarea{resize:vertical;min-height:70px}
 <section class="sec grid" id="reserve">
   <h2 class="lab">Reserve</h2>
   <div class="res">
-    <p>Ten seats. Send a request and we confirm your seat and payment within a day, in the order requests arrive.</p>
+    <p>Ten seats. Fill in the form and it opens a text to us with your details. We confirm your seat and payment within a day, in the order requests arrive.</p>
     <ul class="contact">
-      <li><span>Call / text</span><a href="tel:+14165550123">(416) 555-0123</a></li>
-      <li><span>Email</span><a href="mailto:hello@wavacademy.ca">hello@wavacademy.ca</a></li>
-      <li><span>Instagram</span><a href="https://instagram.com/wavacademy.ca" rel="noopener">@wavacademy.ca</a></li>
+      <li><span>Text</span><a href="sms:+16472490808">(647) 249-0808</a></li>
+      <li><span>Call</span><a href="tel:+16472490808">(647) 249-0808</a></li>
     </ul>
-    <p class="sm" style="margin-top:10px">Phone and email are samples until the real ones are added.</p>
   </div>
   <div class="form">
     <form id="f" novalidate>
@@ -222,13 +220,13 @@ textarea{resize:vertical;min-height:70px}
       </div>
       <label for="qs"><span class="sm">What do you want to learn?</span><textarea id="qs"></textarea></label>
       <p class="sm err" id="err" hidden>Add your name and a valid email.</p>
-      <div class="sum"><span>$250</span><button class="pill" type="submit">Request my seat</button></div>
+      <div class="sum"><span>$250</span><button class="pill" type="submit">Text my request</button></div>
     </form>
     <div class="done" id="done" hidden role="status">
-      <p>Almost in.</p>
-      <p class="sm" style="margin-top:8px">Copy this and send it to us by DM, text or email. Your seat is held once we confirm.</p>
+      <p>Almost in. Hit send.</p>
+      <p class="sm" style="margin-top:8px">Your text to (647) 249-0808 is ready in Messages. If it didn't open, or you're on a computer, copy this and text it to <a href="sms:+16472490808" style="color:var(--ink)">(647) 249-0808</a>. Your seat is held once we confirm.</p>
       <pre id="msg"></pre>
-      <div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap"><button class="pill" id="copy" type="button">Copy request</button><button class="ul" id="edit" type="button">Edit</button></div>
+      <div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap"><a class="pill" id="sms" href="sms:+16472490808">Open text</a><button class="ul" id="copy" type="button">Copy request</button><button class="ul" id="edit" type="button">Edit</button></div>
     </div>
   </div>
 </section>
@@ -312,7 +310,8 @@ document.getElementById('acc').innerHTML=hrs.map((h,i)=>`<details${i?'':' open'}
 const f=document.getElementById('f'),done=document.getElementById('done'),msg=document.getElementById('msg'),err=document.getElementById('err');const v=id=>document.getElementById(id).value.trim();
 f.addEventListener('submit',e=>{e.preventDefault();if(!v('nm')||!/^\S+@\S+\.\S+$/.test(v('em'))){err.hidden=false;return}err.hidden=true;
   msg.textContent=`Hi WAV Academy, I'd like a seat at Masterclass 001 with DJ Mo x Poobon, Dec 23 in Toronto ($250).\n\nName: ${v('nm')}\nEmail: ${v('em')}${v('ph')?`\nPhone: ${v('ph')}`:''}\nLevel: ${v('lv')}\nDAW: ${v('daw')}${v('qs')?`\nWant to learn: ${v('qs')}`:''}`;
-  f.hidden=true;done.hidden=false});
+  const url='sms:+16472490808?&body='+encodeURIComponent(msg.textContent);document.getElementById('sms').href=url;
+  f.hidden=true;done.hidden=false;if(matchMedia('(pointer:coarse)').matches)location.href=url});
 document.getElementById('edit').addEventListener('click',()=>{done.hidden=true;f.hidden=false});
 document.getElementById('copy').addEventListener('click',async e=>{try{await navigator.clipboard.writeText(msg.textContent);e.target.textContent='Copied'}catch(_){e.target.textContent='Select the text to copy'}});
 }
