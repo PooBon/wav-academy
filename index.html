@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WAV Academy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE a quiet studio portfolio (reference: lisovskiy.work): one grotesk, one size, flat greys, the images do the talking
+   IDEA a tape from the studio: the page is a cassette labelled for Masterclass 001, then liner notes
+   PICTURE a flat-shaded cassette turning in 3D space, reels spinning, a violet highlighter on its label
+   COLOUR graphite #111 ground, white ink, greys #2a2a2a to #8a8a8a, violet #a855f7 only on the label stripe and the sound capsules
+   TYPE Familjen Grotesk 400 (closest free cut to Apfel Grotezk), one big size for everything, 14px for small print
+   LAYOUT corners hold words (name top-left, list top-right, actions bottom-right); sections open with a hairline, label in the left column, content from column four */
+:root{color-scheme:dark;--bg:#111;--ink:#f1f1f1;--dim:#8a8a8a;--line:#2b2b2b;--vio:#a855f7;--glow:#d8b4fe;--t:clamp(20px,2.05vw,31px)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 var(--t)/1.08 "Familjen Grotesk","Helvetica Neue",Arial,sans-serif;letter-spacing:-.01em;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p{margin:0;font:inherit}
+.sm{font-size:14px;line-height:1.4;letter-spacing:0;color:var(--dim)}
+a{color:inherit;text-decoration:none}a:hover{color:var(--dim)}
+img{max-width:100%;display:block}button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0;letter-spacing:inherit}
+:focus-visible{outline:2px solid var(--glow);outline-offset:3px}
+[hidden]{display:none!important}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:clamp(10px,1.4vw,20px);padding:0 max(8px,.6vw)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ================= INTRO: SOUND GATE ================= -->
+<style>
+#intro{position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--bg);padding:6px max(8px,.6vw) max(8px,env(safe-area-inset-bottom))}
+.row{display:flex;justify-content:space-between;align-items:start;gap:16px}
+.stage{display:grid;place-items:center;align-content:center;gap:clamp(18px,3.5vh,34px)}
+.caps{--gap:clamp(5px,1vw,14px);--w:min(84px,calc((100vw - 32px - 8*var(--gap))/9));display:flex;gap:var(--gap);align-items:center;height:clamp(180px,40vh,360px)}
+.cap{--g:.1;width:var(--w);border-radius:999px;border:1px solid color-mix(in srgb,#ffffff14,var(--vio) calc(var(--g)*80%));background:linear-gradient(180deg,color-mix(in srgb,var(--vio) calc(var(--g)*70%),#2a2a2a),color-mix(in srgb,var(--vio) calc(var(--g)*25%),#1a1a1a));box-shadow:0 0 calc(var(--g)*70px) color-mix(in srgb,var(--vio) calc(var(--g)*90%),transparent),inset 0 1px 0 #ffffff1c;display:flex;align-items:flex-end;justify-content:center;padding-bottom:16px;touch-action:none;user-select:none;-webkit-user-select:none}
+.cap:nth-child(1),.cap:nth-child(9){height:46%}.cap:nth-child(2),.cap:nth-child(8){height:62%}.cap:nth-child(3),.cap:nth-child(7){height:76%}.cap:nth-child(4),.cap:nth-child(6){height:88%}.cap:nth-child(5){height:100%}
+button.cap{color:#fff;font-size:calc(var(--w)*.4);padding-bottom:20px;transition:transform .2s}
+button.cap.on{transform:scale(.95);transition:transform .05s}
+.gate{display:flex;gap:28px;align-items:center;justify-content:center;flex-wrap:wrap;min-height:50px}
+.pill{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:18px;letter-spacing:0}
+.pill:hover{background:#fff;color:var(--bg)}
+.ul{border-bottom:1px solid #555;font-size:18px;letter-spacing:0;color:var(--dim);padding:4px 0}
+.ul:hover{color:var(--ink);border-color:var(--ink)}
+</style>
+<section id="intro" aria-label="WAV Academy sound gate">
+  <div class="row"><span>WAV Academy</span><span><button id="mute" type="button" hidden>Sound on</button><span id="yr">Toronto</span></span></div>
+  <div class="stage">
+    <div class="caps" id="caps">
+      <span class="cap"></span><span class="cap"></span><span class="cap"></span>
+      <button class="cap" type="button" data-i="0" aria-label="Play W">W</button>
+      <button class="cap" type="button" data-i="1" aria-label="Play A">A</button>
+      <button class="cap" type="button" data-i="2" aria-label="Play V">V</button>
+      <span class="cap"></span><span class="cap"></span><span class="cap"></span>
+    </div>
+    <p class="sm" id="cap" style="text-align:center">Best with sound on</p>
+    <div class="gate" id="gate1"><button class="pill" id="start" type="button">Enter with sound</button><a class="ul" href="#academy">Enter without sound</a></div>
+    <div class="gate" id="gate2" hidden><a class="pill" href="#academy">Enter WAV Academy →</a></div>
+  </div>
+  <div class="row"><span>Masterclasses<br>by producers</span><span style="text-align:right">Press<br>W A V</span></div>
+</section>
+
+<!-- ================= MAIN ================= -->
+<div id="main" hidden>
+<style>
+.top{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;justify-content:space-between;gap:16px;padding:6px max(8px,.6vw);mix-blend-mode:difference;color:#fff;pointer-events:none}
+.top a{pointer-events:auto}
+.top nav{display:flex;gap:clamp(14px,2vw,28px)}
+@media(max-width:560px){.top nav .opt{display:none}}
+.hero{position:relative;min-height:100svh;padding-top:6px}
+.hero .who{grid-column:1/span 4;padding-top:calc(var(--t)*1.1)}
+.hero ul{grid-column:7/span 3;list-style:none;margin:0;padding:0}
+.hero ul span{color:var(--dim)}
+.tape{position:absolute;left:50%;top:54%;width:min(560px,78vw);aspect-ratio:400/258;transform:translate(-50%,-50%);perspective:1400px;pointer-events:none}
+.tape .spin{position:absolute;inset:0;transform-style:preserve-3d;animation:sway 9s ease-in-out infinite alternate}
+.tape svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.tape .back{transform:translateZ(-16px);filter:brightness(.45)}
+.tape .mid{transform:translateZ(-8px);filter:brightness(.55)}
+@keyframes sway{from{transform:rotateY(-32deg) rotateX(10deg) rotateZ(-3deg)}to{transform:rotateY(24deg) rotateX(4deg) rotateZ(2deg)}}
+.reel{transform-box:fill-box;transform-origin:center;animation:turn 3.2s linear infinite}
+@keyframes turn{to{transform:rotate(360deg)}}
+.more{position:absolute;right:max(8px,.6vw);bottom:8px}
+@media(max-width:700px){.hero .who{grid-column:1/-1}.hero ul{grid-column:1/-1;margin-top:calc(var(--t)*1.2)}.hero{min-height:0;padding-bottom:20px}.tape{position:relative;grid-column:1/-1;left:auto;top:auto;transform:none;margin:48px auto 56px;width:min(420px,88vw)}.more{position:static;grid-column:1/-1;justify-self:end}}
+</style>
+<header class="top"><a href="#academy">WAV Academy</a><nav><a href="#" id="back1" class="opt">Sound</a><a href="#producers" data-s class="opt">Producers</a><a href="#reserve" data-s>Reserve</a></nav></header>
+
+<section class="hero grid" id="academy">
+  <p class="who">Masterclass 001<br>with DJ Mo<br>and Poobon</p>
+  <ul><li>Dec 23</li><li>Toronto</li><li>5 hours</li><li>$250</li><li>10 seats <span>only</span></li></ul>
+  <div class="tape" aria-hidden="true"><div class="spin">
+    <svg class="back" viewBox="0 0 400 258"><rect x="2" y="2" width="396" height="254" rx="16" fill="#3a3a3a"/></svg>
+    <svg class="mid" viewBox="0 0 400 258"><rect x="2" y="2" width="396" height="254" rx="16" fill="#3a3a3a"/></svg>
+    <svg viewBox="0 0 400 258">
+      <rect x="2" y="2" width="396" height="254" rx="16" fill="#4a4a4a"/>
+      <rect x="10" y="10" width="380" height="238" rx="11" fill="#404040"/>
+      <g fill="#2e2e2e"><circle cx="22" cy="22" r="5"/><circle cx="378" cy="22" r="5"/><circle cx="22" cy="236" r="5"/><circle cx="378" cy="236" r="5"/></g>
+      <rect x="32" y="26" width="336" height="146" rx="6" fill="#ececec"/>
+      <rect x="44" y="36" width="250" height="15" rx="7.5" fill="#a855f7"/>
+      <text x="356" y="48" text-anchor="end" font-family="Courier New,monospace" font-size="13" font-weight="700" fill="#111">A</text>
+      <g stroke="#9a9a9a" stroke-width="1" stroke-dasharray="2 3"><path d="M44 74h312M44 160h312"/></g>
+      <text x="200" y="68" text-anchor="middle" font-family="Courier New,monospace" font-size="15" font-weight="700" fill="#222" letter-spacing="1">MASTERCLASS 001</text>
+      <rect x="104" y="90" width="192" height="58" rx="29" fill="#1b1b1b"/>
+      <rect x="170" y="100" width="60" height="38" fill="#2b2014"/>
+      <circle cx="146" cy="119" r="27" fill="#3a2a18"/><circle cx="254" cy="119" r="20" fill="#3a2a18"/>
+      <g class="reel"><circle cx="146" cy="119" r="15" fill="#d6d6d6"/><circle cx="146" cy="119" r="6" fill="#1b1b1b"/><g fill="#1b1b1b"><rect x="144" y="104" width="4" height="6"/><rect x="144" y="128" width="4" height="6"/><rect x="131" y="117" width="6" height="4"/><rect x="155" y="117" width="6" height="4"/></g></g>
+      <g class="reel"><circle cx="254" cy="119" r="15" fill="#d6d6d6"/><circle cx="254" cy="119" r="6" fill="#1b1b1b"/><g fill="#1b1b1b"><rect x="252" y="104" width="4" height="6"/><rect x="252" y="128" width="4" height="6"/><rect x="239" y="117" width="6" height="4"/><rect x="263" y="117" width="6" height="4"/></g></g>
+      <text x="200" y="166" text-anchor="middle" font-family="Courier New,monospace" font-size="11" fill="#555" letter-spacing="1">DJ MO × POOBON · DEC 23</text>
+      <path d="M84 256 102 196h196l18 60z" fill="#333"/>
+      <g fill="#1d1d1d"><circle cx="130" cy="226" r="7"/><circle cx="270" cy="226" r="7"/><rect x="176" y="218" width="12" height="12" rx="2"/><rect x="212" y="218" width="12" height="12" rx="2"/></g>
+      <text x="364" y="190" text-anchor="end" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#8a8a8a" letter-spacing="1">WAVACADEMY · C-300</text>
+    </svg>
+  </div></div>
+  <a class="more" href="#about" data-s>More</a>
+</section>
+
+<style>
+.sec{border-top:1px solid var(--line);padding-top:calc(var(--t)*.9);padding-bottom:clamp(80px,12vw,180px)}
+.lab{grid-column:1/span 3}
+.body{grid-column:4/span 4}
+.body.wide{grid-column:4/-1}
+.facts{grid-column:9/span 4}
+.names{list-style:none;margin:0;padding:0}.names li{border-bottom:1px solid var(--line);padding:8px 0 6px}.names.dim li{color:var(--dim)}
+.facts li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:8px 0 6px}
+.facts li span:last-child{color:var(--dim)}
+@media(max-width:800px){.lab{grid-column:1/-1;margin-bottom:calc(var(--t)*1.4)}.body,.facts{grid-column:1/-1}.facts{margin-top:calc(var(--t)*1.4)}}
+</style>
+<section class="sec grid" id="about">
+  <h2 class="lab">About</h2>
+  <div class="body">
+    <p>We're a team of touring artists and Grammy-nominated producers, on the road around the world and in the studio with top-tier artists.</p>
+    <p style="margin-top:calc(var(--t)*1.1)">WAV Academy puts you in the room with us. Small classes, real sessions, and the parts of today's music business nobody puts in a tutorial: how records get made, placed and released right now. Come to learn, and leave connected.</p>
+  </div>
+  <div class="facts">
+    <p class="sm" style="margin-bottom:6px">Worked with</p>
+    <ul class="names"><li>Drake</li><li>Chris Brown</li><li>Tory Lanez</li><li>Nicki Minaj</li></ul>
+    <p class="sm" style="margin-top:calc(var(--t)*1.2);margin-bottom:6px">Coming with WAV</p>
+    <ul class="names dim"><li>Live masterclasses</li><li>Producer community</li><li>iOS + Android app</li></ul>
+  </div>
+</section>
+
+<style>
+.roster{grid-column:4/-1;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));column-gap:clamp(10px,1.4vw,20px);row-gap:clamp(30px,4vw,60px)}
+.t{margin:0}
+.t .im{aspect-ratio:4/5;overflow:hidden;background:#1b1b1b}
+.t img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;filter:grayscale(1);transition:filter .5s}
+.t:hover img{filter:none}
+.t figcaption{margin-top:8px}
+.t figcaption .sm{display:block}
+.t.big{grid-column:1/span 4}.t.big.r2{grid-column:6/span 4}
+.t.small{grid-column:span 2;align-self:end}
+.t.soon .im{display:grid;place-items:center;color:#3a3a3a;background:#171717}
+.t.soon figcaption{color:#5a5a5a}
+.r2{margin-top:clamp(40px,10vw,160px)}
+@media(min-width:801px){.c4{grid-column-start:4}}
+@media(max-width:800px){.roster{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr))}.t.big,.t.big.r2,.t.small{grid-column:span 1}.r2{margin-top:60px}}
+</style>
+<section class="sec grid" id="producers">
+  <h2 class="lab">Producers</h2>
+  <div class="roster">
+    <figure class="t big"><div class="im"><img src="mo.jpg" alt="DJ Mo" loading="lazy"></div><figcaption>DJ Mo<span class="sm">DJ and producer</span></figcaption></figure>
+    <figure class="t big r2"><div class="im"><img src="poobon.jpg" alt="Poobon" loading="lazy"></div><figcaption>Poobon<span class="sm">Artist and producer</span></figcaption></figure>
+  </div>
+</section>
+
+<style>
+.acc{grid-column:4/-1;border-top:1px solid var(--line)}
+.acc details{border-bottom:1px solid var(--line)}
+.acc summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) 30px;gap:16px;padding:12px 0 10px}
+.acc summary::-webkit-details-marker{display:none}
+.acc .h{color:var(--dim);white-space:nowrap}
+.acc .x{text-align:right;transition:transform .3s}
+.acc details[open] .x{transform:rotate(45deg);color:var(--vio)}
+.acc details p{margin:0 0 16px calc(33.3% + 5px);max-width:40ch;font-size:18px;line-height:1.4;letter-spacing:0;color:#c9c9c9}
+.note{grid-column:4/-1;margin-top:12px}
+@media(max-width:800px){.acc,.note{grid-column:1/-1}.acc details p{margin-left:0}}
+</style>
+<section class="sec grid" id="class">
+  <h2 class="lab">The class</h2>
+  <div class="acc" id="acc"></div>
+  <p class="sm note">Proposed outline. Start time and studio address go to confirmed students.</p>
+</section>
+
+<style>
+.res{grid-column:4/span 4}
+.form{grid-column:9/span 4}
+.contact{margin-top:calc(var(--t)*1.2);list-style:none;padding:0}
+.contact li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:8px 0 6px}
+.contact li span:first-child{color:var(--dim)}
+form{display:grid;gap:14px}
+label{display:grid;gap:2px}
+input,select,textarea{font:400 18px "Familjen Grotesk",Arial,sans-serif;color:var(--ink);background:transparent;border:0;border-bottom:1px solid #3a3a3a;padding:8px 0;min-height:44px;width:100%;border-radius:0}
+select option{background:var(--bg)}
+input:focus,select:focus,textarea:focus{outline:none;border-bottom-color:var(--vio)}
+textarea{resize:vertical;min-height:70px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.sum{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:10px}
+.err{color:#f0abfc}
+.done pre{white-space:pre-wrap;border:1px solid var(--line);padding:14px;font:15px/1.5 "Familjen Grotesk",Arial,sans-serif;color:var(--glow);margin:14px 0}
+@media(max-width:800px){.res,.form{grid-column:1/-1}.form{margin-top:calc(var(--t)*1.6)}}
+@media(max-width:420px){.two{grid-template-columns:1fr}}
+</style>
+<section class="sec grid" id="reserve">
+  <h2 class="lab">Reserve</h2>
+  <div class="res">
+    <p>Ten seats. Send a request and we confirm your seat and payment within a day, in the order requests arrive.</p>
+    <ul class="contact">
+      <li><span>Call / text</span><a href="tel:+14165550123">(416) 555-0123</a></li>
+      <li><span>Email</span><a href="mailto:hello@wavacademy.ca">hello@wavacademy.ca</a></li>
+      <li><span>Instagram</span><a href="https://instagram.com/wavacademy.ca" rel="noopener">@wavacademy.ca</a></li>
+    </ul>
+    <p class="sm" style="margin-top:10px">Phone and email are samples until the real ones are added.</p>
+  </div>
+  <div class="form">
+    <form id="f" novalidate>
+      <div class="two"><label for="nm"><span class="sm">Name</span><input id="nm" required autocomplete="name"></label><label for="ph"><span class="sm">Phone</span><input id="ph" type="tel" autocomplete="tel"></label></div>
+      <label for="em"><span class="sm">Email</span><input id="em" type="email" required autocomplete="email"></label>
+      <div class="two">
+        <label for="lv"><span class="sm">Level</span><select id="lv"><option>Just starting</option><option selected>A few tracks made</option><option>Releasing music</option><option>Professional</option></select></label>
+        <label for="daw"><span class="sm">DAW</span><select id="daw"><option>FL Studio</option><option>Ableton Live</option><option>Logic Pro</option><option>Pro Tools</option><option>Other</option></select></label>
+      </div>
+      <label for="qs"><span class="sm">What do you want to learn?</span><textarea id="qs"></textarea></label>
+      <p class="sm err" id="err" hidden>Add your name and a valid email.</p>
+      <div class="sum"><span>$250</span><button class="pill" type="submit">Request my seat</button></div>
+    </form>
+    <div class="done" id="done" hidden role="status">
+      <p>Almost in.</p>
+      <p class="sm" style="margin-top:8px">Copy this and send it to us by DM, text or email. Your seat is held once we confirm.</p>
+      <pre id="msg"></pre>
+      <div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap"><button class="pill" id="copy" type="button">Copy request</button><button class="ul" id="edit" type="button">Edit</button></div>
+    </div>
+  </div>
+</section>
+
+<footer class="sec grid" style="padding-bottom:10px">
+  <span style="grid-column:1/span 6">© 2026 WAV Academy</span>
+  <a href="#" id="back2" style="grid-column:7/-1;justify-self:end">Back to the sound</a>
+</footer>
+</div>
+
+<script>
+{
+const intro=document.getElementById('intro'),main=document.getElementById('main');
+/* ---------- sound: D-major pad + FM bells ---------- */
+const hz=m=>440*2**((m-69)/12);
+const CH=[{sub:38,pad:[57,61,64,66],b:[74,78,81]},{sub:35,pad:[54,57,62,64],b:[71,74,78]},{sub:31,pad:[54,59,62,66],b:[74,79,83]},{sub:33,pad:[52,57,59,64],b:[76,81,83]}];
+const BAR=7500;
+let ac=null,master,rev,padBus,bellBus,ci=0,started=false,muted=false,live=[];
+const capTxt=document.getElementById('cap'),muteBtn=document.getElementById('mute'),yr=document.getElementById('yr');
+const makeIR=(c,sec)=>{const len=c.sampleRate*sec,b=c.createBuffer(2,len,c.sampleRate);for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len)**3.2}return b};
+const setup=()=>{ac=new (window.AudioContext||window.webkitAudioContext)();const c=ac;
+  master=c.createGain();master.gain.value=0;const comp=c.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=3;master.connect(comp);comp.connect(c.destination);
+  rev=c.createConvolver();rev.buffer=makeIR(c,5.5);const ro=c.createGain();ro.gain.value=.9;rev.connect(ro);ro.connect(master);
+  padBus=c.createGain();const pf=c.createBiquadFilter();pf.type='lowpass';pf.frequency.value=950;pf.Q.value=.7;
+  const lfo=c.createOscillator(),lg=c.createGain();lfo.frequency.value=.06;lg.gain.value=450;lfo.connect(lg);lg.connect(pf.frequency);lfo.start();
+  padBus.connect(pf);pf.connect(master);const ps=c.createGain();ps.gain.value=.7;pf.connect(ps);ps.connect(rev);
+  const nb=c.createBuffer(1,c.sampleRate*2,c.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+  const ns=c.createBufferSource();ns.buffer=nb;ns.loop=true;const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=3200;bp.Q.value=.6;const ng=c.createGain();ng.gain.value=.018;ns.connect(bp);bp.connect(ng);ng.connect(rev);ns.start();
+  bellBus=c.createGain();const dry=c.createGain();dry.gain.value=.45;bellBus.connect(dry);dry.connect(master);bellBus.connect(rev);
+  const beat=60/64,dl=c.createDelay(2),dr=c.createDelay(2);dl.delayTime.value=dr.delayTime.value=beat*.75;
+  const fb=c.createGain();fb.gain.value=.42;const pl=c.createStereoPanner(),pr=c.createStereoPanner();pl.pan.value=-.7;pr.pan.value=.7;
+  const di=c.createGain();di.gain.value=.35;const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=500;
+  bellBus.connect(di);di.connect(hp);hp.connect(dl);dl.connect(pl);dl.connect(dr);dr.connect(pr);dr.connect(fb);fb.connect(dl);[pl,pr].forEach(p=>{p.connect(master);p.connect(rev)})};
+const padVoice=(m,t,g0,pan)=>{const c=ac,g=c.createGain(),p=c.createStereoPanner();p.pan.value=pan;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(g0,t+3.2);
+  const os=[-7,7].map(d=>{const o=c.createOscillator();o.type='sawtooth';o.frequency.value=hz(m);o.detune.value=d+(Math.random()*4-2);o.connect(g);o.start(t);return o});
+  const tr=c.createOscillator();tr.type='triangle';tr.frequency.value=hz(m);tr.connect(g);tr.start(t);os.push(tr);g.connect(p);p.connect(padBus);return{g,os}};
+const playChord=()=>{const c=ac,t=c.currentTime,ch=CH[ci];
+  for(const v of live){v.g.gain.cancelScheduledValues(t);v.g.gain.setValueAtTime(v.g.gain.value,t);v.g.gain.linearRampToValueAtTime(0,t+4);v.os.forEach(o=>o.stop(t+4.2))}
+  live=ch.pad.map((m,i)=>padVoice(m,t,.045,[-.5,-.15,.15,.5][i]));
+  const sub=c.createOscillator(),sg=c.createGain();sub.type='sine';sub.frequency.value=hz(ch.sub+12);sg.gain.setValueAtTime(0,t);sg.gain.linearRampToValueAtTime(.12,t+3);sub.connect(sg);sg.connect(padBus);sub.start(t);live.push({g:sg,os:[sub]});
+  setTimeout(()=>{ci=(ci+1)%CH.length;playChord()},BAR)};
+const bell=m=>{const c=ac,t=c.currentTime,f=hz(m);
+  const car=c.createOscillator(),mod=c.createOscillator(),mi=c.createGain(),amp=c.createGain();car.frequency.value=f;mod.frequency.value=f*3.5;
+  mi.gain.setValueAtTime(f*2.2,t);mi.gain.exponentialRampToValueAtTime(f*.05,t+1.6);mod.connect(mi);mi.connect(car.frequency);
+  amp.gain.setValueAtTime(0,t);amp.gain.linearRampToValueAtTime(.32,t+.004);amp.gain.exponentialRampToValueAtTime(.0001,t+4.5);
+  const sh=c.createOscillator(),sg=c.createGain();sh.frequency.value=f*2.01;sg.gain.setValueAtTime(.07,t);sg.gain.exponentialRampToValueAtTime(.0001,t+1.8);sh.connect(sg);sg.connect(bellBus);
+  car.connect(amp);amp.connect(bellBus);[car,mod,sh].forEach(o=>{o.start(t);o.stop(t+4.7)})};
+const level=v=>{if(!ac)return;const t=ac.currentTime;master.gain.cancelScheduledValues(t);master.gain.setValueAtTime(master.gain.value,t);master.gain.linearRampToValueAtTime(v,t+(v?2.5:1.2))};
+const start=()=>{if(started)return true;try{setup()}catch(_){capTxt.textContent='Sound is not available in this browser';return false}
+  started=true;ac.resume();playChord();level(muted?0:1);
+  document.getElementById('gate1').hidden=true;document.getElementById('gate2').hidden=false;muteBtn.hidden=false;yr.hidden=true;
+  capTxt.textContent='Play W · A · V';return true};
+document.getElementById('start').addEventListener('click',start);
+muteBtn.addEventListener('click',()=>{muted=!muted;muteBtn.textContent=muted?'Sound off':'Sound on';level(muted?0:1)});
+
+/* ---------- capsules: breathe with the pad, ripple on every bell ---------- */
+const caps=[...document.querySelectorAll('.cap')],pads=caps.filter(c=>c.dataset.i);
+const imp=caps.map(()=>0);const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const hit=i=>{if(!start())return;bell(CH[ci].b[i]);const ci0=caps.indexOf(pads[i]);
+  pads[i].classList.add('on');setTimeout(()=>pads[i].classList.remove('on'),160);
+  caps.forEach((c,j)=>setTimeout(()=>{imp[j]=Math.max(imp[j],1-Math.abs(j-ci0)*.16)},Math.abs(j-ci0)*70));
+  capTxt.textContent='Now you are producing'};
+const tick=now=>{caps.forEach((c,j)=>{const br=still?0:.06*(1+Math.sin(now/1300-j*.55));imp[j]*=.955;c.style.setProperty('--g',(.08+(started?br*1.6:br)+imp[j]*.9).toFixed(3))});requestAnimationFrame(tick)};
+requestAnimationFrame(tick);
+pads.forEach((p,i)=>{p.addEventListener('pointerdown',e=>{e.preventDefault();hit(i)});p.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();hit(i)}})});
+addEventListener('keydown',e=>{if(intro.hidden||e.repeat||e.metaKey||e.ctrlKey||e.altKey)return;const i='wav'.indexOf(e.key.toLowerCase());if(i>-1){e.preventDefault();hit(i)}});
+
+/* ---------- routing ---------- */
+const route=()=>{const m=['#academy','#producers','#class','#reserve'].includes(location.hash);intro.hidden=m;main.hidden=!m;
+  if(m){if(location.hash!=='#academy')document.querySelector(location.hash)?.scrollIntoView();else scrollTo(0,0);level(0)}
+  else if(started&&!muted){ac.resume();level(1)}};
+addEventListener('hashchange',route);route();
+for(const id of ['back1','back2'])document.getElementById(id).addEventListener('click',e=>{e.preventDefault();history.pushState(null,'',location.pathname);route()});
+document.querySelectorAll('[data-s]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();document.querySelector(a.getAttribute('href')).scrollIntoView({behavior:'smooth'})}));
+
+/* ---------- class accordion ---------- */
+const hrs=[['Hour 1','Workflow','Session setup, templates and catching an idea before it disappears. How both hosts start every track.'],['Hour 2','Sound design','Synthesis from scratch: the drums, bass and lead for the track, built live in front of you.'],['Hour 3','Arrangement','Turning an 8-bar loop into a full song with movement, tension and payoff.'],['Hour 4','Mixing','EQ, compression and space on the track you just watched being built, so it hits on every speaker.'],['Hour 5','Artist workflow + Q&A','Working with artists, sessions and releases, plus feedback on your own music.']];
+document.getElementById('acc').innerHTML=hrs.map((h,i)=>`<details${i?'':' open'}><summary><span class="h">${h[0]}</span><span class="n">${h[1]}</span><span class="x" aria-hidden="true">+</span></summary><p>${h[2]}</p></details>`).join('');
+
+/* ---------- reserve ---------- */
+const f=document.getElementById('f'),done=document.getElementById('done'),msg=document.getElementById('msg'),err=document.getElementById('err');const v=id=>document.getElementById(id).value.trim();
+f.addEventListener('submit',e=>{e.preventDefault();if(!v('nm')||!/^\S+@\S+\.\S+$/.test(v('em'))){err.hidden=false;return}err.hidden=true;
+  msg.textContent=`Hi WAV Academy, I'd like a seat at Masterclass 001 with DJ Mo x Poobon, Dec 23 in Toronto ($250).\n\nName: ${v('nm')}\nEmail: ${v('em')}${v('ph')?`\nPhone: ${v('ph')}`:''}\nLevel: ${v('lv')}\nDAW: ${v('daw')}${v('qs')?`\nWant to learn: ${v('qs')}`:''}`;
+  f.hidden=true;done.hidden=false});
+document.getElementById('edit').addEventListener('click',()=>{done.hidden=true;f.hidden=false});
+document.getElementById('copy').addEventListener('click',async e=>{try{await navigator.clipboard.writeText(msg.textContent);e.target.textContent='Copied'}catch(_){e.target.textContent='Select the text to copy'}});
+}
+</script>
+</body>
+</html>
