@@ -300,15 +300,21 @@ document.querySelectorAll('[data-s]').forEach(a=>a.addEventListener('click',e=>{
 const hrs=[['Hour 1','Workflow','Session setup, templates and catching an idea before it disappears. How both hosts start every track.'],['Hour 2','Sound design','Synthesis from scratch: the drums, bass and lead for the track, built live in front of you.'],['Hour 3','Arrangement','Turning an 8-bar loop into a full song with movement, tension and payoff.'],['Hour 4','Mixing','EQ, compression and space on the track you just watched being built, so it hits on every speaker.'],['Hour 5','Artist workflow + Q&A','Working with artists, sessions and releases, plus feedback on your own music.']];
 document.getElementById('acc').innerHTML=hrs.map((h,i)=>`<details${i?'':' open'}><summary><span class="h">${h[0]}</span><span class="n">${h[1]}</span><span class="x" aria-hidden="true">+</span></summary><p>${h[2]}</p></details>`).join('');
 
+/* ---------- analytics: Cloudflare counts page views only, so key actions are logged as short virtual pages
+   (/reserve-request = sent the reservation form, /call-tap = tapped the phone number), then the address is restored ---------- */
+const mark=name=>{try{const back=location.pathname+location.search+location.hash;history.pushState(null,'','/'+name);setTimeout(()=>history.replaceState(null,'',back),1500)}catch(_){}};
+document.querySelectorAll('a[href^="tel:"]').forEach(a=>a.addEventListener('click',()=>mark('call-tap')));
+
 /* ---------- reserve ---------- */
 const f=document.getElementById('f'),done=document.getElementById('done'),msg=document.getElementById('msg'),err=document.getElementById('err');const v=id=>document.getElementById(id).value.trim();
 f.addEventListener('submit',e=>{e.preventDefault();if(!v('nm')||!/^\S+@\S+\.\S+$/.test(v('em'))){err.hidden=false;return}err.hidden=true;
   msg.textContent=`Hi WAV Academy, I'd like a seat at Masterclass 001 with DJ Mo x Poobon, Dec 23 in Toronto.\n\nName: ${v('nm')}\nEmail: ${v('em')}${v('ph')?`\nPhone: ${v('ph')}`:''}\nLevel: ${v('lv')}\nDAW: ${v('daw')}${v('qs')?`\nWant to learn: ${v('qs')}`:''}`;
   const url='sms:+16472490808?&body='+encodeURIComponent(msg.textContent);document.getElementById('sms').href=url;
-  f.hidden=true;done.hidden=false;if(matchMedia('(pointer:coarse)').matches)location.href=url});
+  f.hidden=true;done.hidden=false;mark('reserve-request');if(matchMedia('(pointer:coarse)').matches)location.href=url});
 document.getElementById('edit').addEventListener('click',()=>{done.hidden=true;f.hidden=false});
 document.getElementById('copy').addEventListener('click',async e=>{try{await navigator.clipboard.writeText(msg.textContent);e.target.textContent='Copied'}catch(_){e.target.textContent='Select the text to copy'}});
 }
 </script>
+<!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "c468516138ef4a23b92a2342f2fc68de", "spa": true}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
